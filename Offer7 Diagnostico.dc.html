@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+
+<helmet>
+  <meta name="omelette-owns-print">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #0b0c10; }
+    a { color: #d8ac66; }
+    a:hover { color: #eec98a; }
+    ::selection { background: #c9974f; color: #0b0c10; }
+    input[type="range"] { accent-color: #c9974f; }
+    @media print {
+      [data-print="hide"] { display: none !important; }
+      [data-print="show"] { display: block !important; }
+      body { background: #0b0c10 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</helmet>
+
+<div style="min-height:100vh; background:#0b0c10; color:#f4f2ee; font-family:'Manrope',sans-serif; display:flex; flex-direction:column;">
+
+  <sc-if value="{{ showHeader }}" hint-placeholder-val="{{ false }}">
+    <header data-print="hide" style="position:sticky; top:0; z-index:10; background:rgba(11,12,16,0.9); backdrop-filter:blur(10px); border-bottom:1px solid rgba(255,255,255,0.08); padding:16px 20px;">
+      <div style="max-width:640px; margin:0 auto; display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <div style="font-family:'Sora',sans-serif; font-weight:700; font-size:14px; letter-spacing:0.02em; color:#d8ac66;">OFFER7 · DIAGNÓSTICO</div>
+          <div style="font-size:13px; color:#9a9ba3;">{{ stepLabel }}</div>
+        </div>
+        <div style="height:4px; border-radius:4px; background:rgba(255,255,255,0.08); overflow:hidden;">
+          <div style="height:100%; border-radius:4px; background:linear-gradient(90deg,#c9974f,#eec98a); transition:width 0.35s ease; width:{{ progressWidth }};"></div>
+        </div>
+      </div>
+    </header>
+  </sc-if>
+
+  <main style="flex:1; display:flex; flex-direction:column; padding:24px 16px 100px;">
+
+    <sc-if value="{{ isIntro }}" hint-placeholder-val="{{ true }}">
+      <div style="max-width:640px; margin:auto; width:100%; display:flex; flex-direction:column; gap:24px; padding:24px 4px;">
+        <div style="font-family:'Sora',sans-serif; font-weight:700; font-size:13px; letter-spacing:0.08em; color:#d8ac66; text-transform:uppercase;">Diagnóstico comercial</div>
+        <h1 style="font-family:'Sora',sans-serif; font-size:34px; line-height:1.15; font-weight:800; margin:0; color:#f4f2ee;">Equipe Offer7: por que serviços extras e assinaturas não estão sendo vendidos</h1>
+        <p style="font-size:16px; line-height:1.6; color:#b9bac2; margin:0;">Este diagnóstico é para você, João. Em 7 a 10 minutos, vamos mapear com profundidade o que está travando a equipe — conhecimento, habilidade, comportamento, processo ou liderança — para preparar os treinamentos do Daniel e do Cauã com precisão.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <sc-for list="{{ introSteps }}" as="st" hint-placeholder-count="8">
+            <div style="font-size:13px; padding:8px 14px; border-radius:100px; background:#14161d; border:1px solid rgba(255,255,255,0.08); color:#b9bac2;">{{ st.n }} · {{ st.title }}</div>
+          </sc-for>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px; margin-top:8px; font-size:14px; color:#7d7e86;">
+          <span>65 perguntas · respostas salvas automaticamente · funciona no celular</span>
+        </div>
+        <button onClick="{{ startDiag }}" style="margin-top:8px; align-self:flex-start; padding:16px 32px; font-size:16px; font-weight:700; font-family:'Sora',sans-serif; background:#c9974f; color:#1a1305; border:none; border-radius:14px; cursor:pointer;" style-hover="background:#d8ac66;">Começar diagnóstico</button>
+        <sc-if value="{{ hasSavedProgress }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:13px; color:#7d7e86;">Você tem um diagnóstico salvo em andamento — ele será retomado de onde parou.</div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isQuestion }}" hint-placeholder-val="{{ false }}">
+      <div style="max-width:640px; margin:auto; width:100%; display:flex; flex-direction:column; gap:20px;">
+        <div style="font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:#7d7e86;">{{ currentStepTitle }}</div>
+        <div style="background:#14161d; border:1px solid rgba(255,255,255,0.08); border-radius:20px; padding:28px 24px; display:flex; flex-direction:column; gap:20px;">
+          <h2 style="font-family:'Sora',sans-serif; font-size:22px; line-height:1.35; font-weight:700; margin:0; color:#f4f2ee;">{{ currentLabel }}</h2>
+
+          <sc-if value="{{ qIsNumber }}" hint-placeholder-val="{{ false }}">
+            <input type="number" min="0" inputMode="numeric" placeholder="0" value="{{ numberValue }}" onChange="{{ onNumberChange }}" style="width:100%; box-sizing:border-box; font-size:28px; font-family:'Sora',sans-serif; font-weight:700; text-align:center; padding:18px; border-radius:14px; border:1px solid rgba(255,255,255,0.12); background:#0f1015; color:#f4f2ee;" />
+          </sc-if>
+
+          <sc-if value="{{ qIsNumber2 }}" hint-placeholder-val="{{ false }}">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+              <sc-for list="{{ number2Fields }}" as="f" hint-placeholder-count="2">
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                  <label style="font-size:13px; color:#9a9ba3;">{{ f.label }}</label>
+                  <input type="number" min="0" inputMode="numeric" value="{{ f.value }}" onChange="{{ f.onChange }}" style="width:100%; box-sizing:border-box; font-size:20px; font-family:'Sora',sans-serif; font-weight:700; text-align:center; padding:14px; border-radius:12px; border:1px solid rgba(255,255,255,0.12); background:#0f1015; color:#f4f2ee;" />
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ qIsSelect }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <sc-for list="{{ optionItems }}" as="opt" hint-placeholder-count="4">
+                <button onClick="{{ opt.onClick }}" style="text-align:left; padding:16px 18px; border-radius:14px; font-size:15px; font-family:'Manrope',sans-serif; cursor:pointer; background:{{ opt.bg }}; border:1px solid {{ opt.border }}; color:{{ opt.color }};">{{ opt.label }}</button>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ qIsMultiselect }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; flex-direction:column; gap:20px;">
+              <sc-if value="{{ hasMax }}" hint-placeholder-val="{{ false }}">
+                <div style="font-size:13px; color:#7d7e86;">Selecione até {{ maxCount }} · {{ selectedCount }} selecionada(s)</div>
+              </sc-if>
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <sc-for list="{{ optionItems }}" as="opt" hint-placeholder-count="6">
+                  <button onClick="{{ opt.onClick }}" style="display:flex; align-items:center; gap:12px; text-align:left; padding:14px 16px; border-radius:14px; font-size:15px; font-family:'Manrope',sans-serif; cursor:pointer; background:{{ opt.bg }}; border:1px solid {{ opt.border }}; color:{{ opt.color }};">
+                    <span style="flex-shrink:0; width:20px; height:20px; border-radius:6px; border:1.5px solid {{ opt.checkBorder }}; background:{{ opt.checkBg }}; display:flex; align-items:center; justify-content:center; font-size:13px; color:#0b0c10;">{{ opt.checkMark }}</span>
+                    <span>{{ opt.label }}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ showOtherInput }}" hint-placeholder-val="{{ false }}">
+            <input type="text" placeholder="Descreva…" value="{{ otherValue }}" onChange="{{ onOtherChange }}" style="width:100%; box-sizing:border-box; font-size:15px; padding:14px; border-radius:12px; border:1px solid rgba(255,255,255,0.12); background:#0f1015; color:#f4f2ee;" />
+          </sc-if>
+
+          <sc-if value="{{ qIsTextShort }}" hint-placeholder-val="{{ false }}">
+            <input type="text" placeholder="Resposta curta…" value="{{ textValue }}" onChange="{{ onTextChange }}" style="width:100%; box-sizing:border-box; font-size:16px; padding:16px; border-radius:12px; border:1px solid rgba(255,255,255,0.12); background:#0f1015; color:#f4f2ee;" />
+          </sc-if>
+
+          <sc-if value="{{ qIsTextLong }}" hint-placeholder-val="{{ false }}">
+            <textarea placeholder="Descreva com detalhes…" value="{{ textValue }}" onChange="{{ onTextChange }}" rows="5" style="width:100%; box-sizing:border-box; font-size:15px; line-height:1.6; padding:16px; border-radius:12px; border:1px solid rgba(255,255,255,0.12); background:#0f1015; color:#f4f2ee; font-family:'Manrope',sans-serif; resize:vertical;"></textarea>
+          </sc-if>
+
+          <sc-if value="{{ qIsScale }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; flex-direction:column; gap:16px; align-items:center;">
+              <div style="font-family:'Sora',sans-serif; font-size:48px; font-weight:800; color:#d8ac66;">{{ scaleValue }}</div>
+              <input type="range" min="0" max="10" step="1" value="{{ scaleValue }}" onChange="{{ onScaleChange }}" style="width:100%;" />
+              <div style="display:flex; justify-content:space-between; width:100%; font-size:12px; color:#7d7e86;"><span>0</span><span>10</span></div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ qIsRank }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <sc-for list="{{ rankItems }}" as="it" hint-placeholder-count="6">
+                <div style="display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:12px; background:#0f1015; border:1px solid rgba(255,255,255,0.1);">
+                  <span style="font-family:'Sora',sans-serif; font-weight:700; color:#d8ac66; width:20px;">{{ it.pos }}</span>
+                  <span style="flex:1; font-size:14px;">{{ it.label }}</span>
+                  <button onClick="{{ it.onUp }}" aria-label="Subir" style="width:32px; height:32px; border-radius:8px; border:1px solid rgba(255,255,255,0.12); background:#1b1e27; color:#f4f2ee; cursor:pointer;">↑</button>
+                  <button onClick="{{ it.onDown }}" aria-label="Descer" style="width:32px; height:32px; border-radius:8px; border:1px solid rgba(255,255,255,0.12); background:#1b1e27; color:#f4f2ee; cursor:pointer;">↓</button>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ errorMsg }}" hint-placeholder-val="{{ false }}">
+            <div style="font-size:13px; color:#e08a6f;">{{ errorMsg }}</div>
+          </sc-if>
+        </div>
+
+        <sc-if value="{{ reviewMode }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; gap:12px;">
+            <button onClick="{{ goNext }}" style="flex:1; padding:16px; font-size:15px; font-weight:700; font-family:'Sora',sans-serif; background:#c9974f; color:#1a1305; border:none; border-radius:14px; cursor:pointer;">Salvar e voltar ao resultado</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ notReviewMode }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex; gap:12px;">
+            <button onClick="{{ goBack }}" style="padding:16px 20px; font-size:15px; font-weight:600; font-family:'Sora',sans-serif; background:transparent; color:#b9bac2; border:1px solid rgba(255,255,255,0.15); border-radius:14px; cursor:pointer;">Voltar</button>
+            <button onClick="{{ goNext }}" style="flex:1; padding:16px; font-size:15px; font-weight:700; font-family:'Sora',sans-serif; background:#c9974f; color:#1a1305; border:none; border-radius:14px; cursor:pointer;">Avançar</button>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isReview }}" hint-placeholder-val="{{ false }}">
+      <div style="max-width:720px; margin:auto; width:100%; display:flex; flex-direction:column; gap:16px;">
+        <h2 style="font-family:'Sora',sans-serif; font-size:24px; font-weight:800; margin:0;">Revisar respostas</h2>
+        <p style="color:#9a9ba3; font-size:14px; margin:0;">Clique em qualquer pergunta para editar a resposta.</p>
+        <sc-for list="{{ reviewItems }}" as="ri" hint-placeholder-count="10">
+          <button onClick="{{ ri.onEdit }}" style="text-align:left; padding:16px 18px; border-radius:14px; background:#14161d; border:1px solid rgba(255,255,255,0.08); cursor:pointer; display:flex; flex-direction:column; gap:6px;">
+            <span style="font-size:11px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; color:#7d7e86;">{{ ri.stepTitle }}</span>
+            <span style="font-size:14px; color:#f4f2ee; font-weight:600;">{{ ri.label }}</span>
+            <span style="font-size:13px; color:#d8ac66;">{{ ri.answerText }}</span>
+          </button>
+        </sc-for>
+        <button onClick="{{ backToResultFromReview }}" style="margin-top:8px; padding:16px; font-size:15px; font-weight:700; font-family:'Sora',sans-serif; background:#c9974f; color:#1a1305; border:none; border-radius:14px; cursor:pointer;">Voltar ao resultado</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isResult }}" hint-placeholder-val="{{ false }}">
+      <div style="max-width:880px; margin:0 auto; width:100%; display:flex; flex-direction:column; gap:20px;">
+        <div>
+          <div style="font-family:'Sora',sans-serif; font-weight:700; font-size:13px; letter-spacing:0.08em; color:#d8ac66; text-transform:uppercase;">Resultado do diagnóstico</div>
+          <h2 style="font-family:'Sora',sans-serif; font-size:28px; font-weight:800; margin:8px 0 0;">Panorama comercial da equipe Offer7</h2>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px;">
+          <div style="background:#14161d; border:1px solid rgba(255,255,255,0.08); border-radius:18px; padding:20px; display:flex; flex-direction:column; gap:6px;">
+            <span style="font-size:12px; color:#9a9ba3;">Maturidade comercial atual</span>
+            <span style="font-family:'Sora',sans-serif; font-size:36px; font-weight:800; color:#d8ac66;">{{ result.maturity }}<span style="font-size:16px; color:#7d7e86;">/10</span></span>
+          </div>
+          <div style="background:#14161d; border:1px solid rgba(255,255,255,0.08); border-radius:18px; padding:20px; display:flex; flex-direction:column; gap:6px;">
+            <span style="font-size:12px; color:#9a9ba3;">Potencial de evolução</span>
+            <span style="font-family:'Sora',sans-serif; font-size:36px; font-weight:800; color:#8fbf9f;">{{ result.potential }}<span style="font-size:16px; color:#7d7e86;">/10</span></span>
+          </div>
+        </div>
+
+        <div style="background:#14161d; border:1px solid rgba(255,255,255,0.08); border-radius:18px; padding:22px; display:flex; flex-direction:column; gap:12px;">
+          <h3 style="font-family:'Sora',sans-serif; font-size:16px; margin:0; color:#f4f2ee;">Diagnóstico geral</h3>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <sc-for list="{{ result.topCategories }}" as="cat" hint-placeholder-count="3">
+              <span style="font-size:13px; padding:8px 14px; border-radius:100px; background:rgba(201,151,79,0.14); border:1px solid rgba(201,151,79,0.35); color:#eec98a;">{{ cat }}</span>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="background:#14161d; border:1px solid rgba(255,255,255,0.08); border-radius:18px; padding:22px; display:flex; flex-direction:column; gap:12px;">
+          <h3 style="font-family:'Sora',sans-serif; font-size:16px; margin:0; color:#f4f2ee;">Cinco principais bloqueios</h3>
+          <sc-for list="{{ result.blockers }}" as="bl" hint-placeholder-count="5">
+            <div style="display:flex; gap:12px; align-items:baseline; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.06);">
+              <span style="font-family:'Sora',sans-serif; font-weight:700; color:#7d7e86; width:20px;">{{ bl.n }}</span>
+              <span style="font-size:14px; color:#e2e3e8;">{{ bl.label }}</span>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px;">
+          <div style="background:#14161d; border:1px solid rgba(255,255,255,0.08); border-radius:18px; padding:22px; display:flex; flex-direction:column; gap:10px;">
+            <h3 style="font-family:'Sora',sans-serif; font-size:16px; margin:0; color:#eec98a;">Prioridades para Daniel · Serviços extras</h3>
+            <sc-for list="{{ result.danielPri }}" as="d" hint-placeholder-count="4">
+              <div style="font-size:14px; color:#e2e3e8; padding-left:14px; position:relative;"><span style="position:absolute; left:0; color:#d8ac66;">•</span>{{ d }}</div>
+            </sc-for>
+          </div>
+          <div style="background:#14161d; border:1px solid rgba(255,255,255,0.08); border-radius:18px; padding:22px; display:flex; flex-direction:column; gap:10px;">
+            <h3 style="font-family:'Sora',sans-serif; font-size:16px; margin:0; color:#8fbf9f;">Prioridades para Cauã · Assinaturas</h3>
+            <sc-for list="{{ result.cauaPri }}" as="c" hint-placeholder-count="4">
+              <div style="font-size:14px; color:#e2e3e8; padding-left:14px; position:relative;"><span style="position:absolute; left:0; color:#8fbf9f;">•</span>{{ c }}</div>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="background:#14161d; border:1px solid rgba(255,255,255,0.08); border-radius:18px; padding:22px; display:flex; flex-direction:column; gap:10px;">
+          <h3 style="font-family:'Sora',sans-serif; font-size:16px; margin:0; color:#f4f2ee;">Responsabilidades de João</h3>
+          <sc-for list="{{ result.joaoActions }}" as="j" hint-placeholder-count="4">
+            <div style="font-size:14px; color:#e2e3e8; padding-left:14px; position:relative;"><span style="position:absolute; left:0; color:#d8ac66;">•</span>{{ j }}</div>
+          </sc-for>
+        </div>
+
+        <div style="background:#14161d; border:1px solid rgba(255,255,255,0.08); border-radius:18px; padding:22px; display:flex; flex-direction:column; gap:16px;">
+          <h3 style="font-family:'Sora',sans-serif; font-size:16px; margin:0; color:#f4f2ee;">Plano inicial de 30 dias</h3>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px;">
+            <div style="background:#0f1015; border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:8px;">
+              <span style="font-size:12px; font-weight:700; color:#d8ac66;">Semana 1</span>
+              <span style="font-size:13px; color:#c7c8cf;">Aplicação dos treinamentos</span>
+              <span style="font-size:13px; color:#c7c8cf;">Definição dos scripts</span>
+              <span style="font-size:13px; color:#c7c8cf;">Simulações práticas</span>
+              <span style="font-size:13px; color:#c7c8cf;">Metas individuais</span>
+            </div>
+            <div style="background:#0f1015; border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:8px;">
+              <span style="font-size:12px; font-weight:700; color:#d8ac66;">Semana 2</span>
+              <span style="font-size:13px; color:#c7c8cf;">Acompanhamento diário</span>
+              <span style="font-size:13px; color:#c7c8cf;">Feedbacks rápidos</span>
+              <span style="font-size:13px; color:#c7c8cf;">Registro de oportunidades</span>
+              <span style="font-size:13px; color:#c7c8cf;">Correção de abordagens</span>
+            </div>
+            <div style="background:#0f1015; border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:8px;">
+              <span style="font-size:12px; font-weight:700; color:#d8ac66;">Semana 3</span>
+              <span style="font-size:13px; color:#c7c8cf;">Nova rodada de simulações</span>
+              <span style="font-size:13px; color:#c7c8cf;">Análise de objeções</span>
+              <span style="font-size:13px; color:#c7c8cf;">Reconhecimento dos resultados</span>
+              <span style="font-size:13px; color:#c7c8cf;">Conversas individuais</span>
+            </div>
+            <div style="background:#0f1015; border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:8px;">
+              <span style="font-size:12px; font-weight:700; color:#d8ac66;">Semana 4</span>
+              <span style="font-size:13px; color:#c7c8cf;">Comparação de resultados</span>
+              <span style="font-size:13px; color:#c7c8cf;">Avaliação da evolução</span>
+              <span style="font-size:13px; color:#c7c8cf;">Ajuste de metas</span>
+              <span style="font-size:13px; color:#c7c8cf;">Próximas ações</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px;">
+          <div style="background:#14161d; border:1px solid rgba(255,255,255,0.08); border-radius:18px; padding:22px; display:flex; flex-direction:column; gap:8px;">
+            <h3 style="font-family:'Sora',sans-serif; font-size:15px; margin:0; color:#f4f2ee;">Principal causa apontada</h3>
+            <p style="font-size:14px; color:#c7c8cf; margin:0; line-height:1.6;">{{ result.mainCause }}</p>
+          </div>
+          <div style="background:#14161d; border:1px solid rgba(255,255,255,0.08); border-radius:18px; padding:22px; display:flex; flex-direction:column; gap:8px;">
+            <h3 style="font-family:'Sora',sans-serif; font-size:15px; margin:0; color:#f4f2ee;">Compromisso do João</h3>
+            <p style="font-size:14px; color:#c7c8cf; margin:0; line-height:1.6;">{{ result.commitment }}</p>
+          </div>
+        </div>
+
+        <div data-print="hide" style="display:flex; flex-wrap:wrap; gap:12px; padding:8px 0 24px;">
+          <button onClick="{{ printDiag }}" style="padding:14px 22px; font-size:14px; font-weight:700; font-family:'Sora',sans-serif; background:#c9974f; color:#1a1305; border:none; border-radius:12px; cursor:pointer;">Imprimir diagnóstico</button>
+          <button onClick="{{ exportJSON }}" style="padding:14px 22px; font-size:14px; font-weight:700; font-family:'Sora',sans-serif; background:#1b1e27; color:#f4f2ee; border:1px solid rgba(255,255,255,0.12); border-radius:12px; cursor:pointer;">Exportar JSON</button>
+          <button onClick="{{ goReview }}" style="padding:14px 22px; font-size:14px; font-weight:700; font-family:'Sora',sans-serif; background:#1b1e27; color:#f4f2ee; border:1px solid rgba(255,255,255,0.12); border-radius:12px; cursor:pointer;">Editar respostas</button>
+          <button onClick="{{ resetAll }}" style="padding:14px 22px; font-size:14px; font-weight:700; font-family:'Sora',sans-serif; background:transparent; color:#e08a6f; border:1px solid rgba(224,138,111,0.4); border-radius:12px; cursor:pointer;">Reiniciar diagnóstico</button>
+        </div>
+      </div>
+    </sc-if>
+
+  </main>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const STORAGE_KEY = 'offer7_diagnostico_v1';
+
+class Component extends DCLogic {
+  state = { screen: 'intro', qId: null, answers: {}, error: '', reviewMode: false, data: null };
+
+  componentDidMount() {
+    import('./diagnostico-data.js').then(mod => {
+      this.data = mod;
+      let restored = {};
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) restored = JSON.parse(raw) || {};
+      } catch (e) {}
+      this.setState({ data: mod, answers: restored.answers || {}, screen: restored.screen || 'intro', qId: restored.qId || null });
+    });
+  }
+
+  persist() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ answers: this.state.answers, screen: this.state.screen, qId: this.state.qId })); } catch (e) {}
+  }
+
+  getVisible(answers) {
+    if (!this.data) return [];
+    return this.data.QUESTIONS.filter(q => !q.dependsOn || (answers[q.dependsOn.id] && q.dependsOn.values.includes(answers[q.dependsOn.id])));
+  }
+
+  setAnswer(qid, value) {
+    this.setState(s => ({ answers: { ...s.answers, [qid]: value }, error: '' }), () => this.persist());
+  }
+
+  validate(q) {
+    if (!q.required) return true;
+    const a = this.state.answers[q.id];
+    switch (q.type) {
+      case 'number': return a != null && a !== '' && !isNaN(a);
+      case 'number2': return !!a && a.extras != null && a.assinaturas != null;
+      case 'multiselect': return Array.isArray(a) && a.length > 0;
+      case 'select': return !!a;
+      case 'text-short': case 'text-long': return !!(a && String(a).trim());
+      case 'scale': return a != null;
+      default: return true;
+    }
+  }
+
+  goNext = () => {
+    const q = this.data.QUESTIONS.find(x => x.id === this.state.qId);
+    if (q && !this.validate(q)) { this.setState({ error: 'Responda para continuar.' }); return; }
+    if (this.state.reviewMode) { this.setState({ screen: 'result', qId: null, reviewMode: false }, () => this.persist()); return; }
+    const visible = this.getVisible(this.state.answers);
+    const idx = visible.findIndex(x => x.id === this.state.qId);
+    if (idx < visible.length - 1) this.setState({ qId: visible[idx + 1].id, error: '' }, () => this.persist());
+    else this.setState({ screen: 'result', qId: null }, () => this.persist());
+  };
+
+  goBack = () => {
+    if (this.state.reviewMode) { this.setState({ screen: 'result', qId: null, reviewMode: false }, () => this.persist()); return; }
+    const visible = this.getVisible(this.state.answers);
+    const idx = visible.findIndex(x => x.id === this.state.qId);
+    if (idx <= 0) this.setState({ screen: 'intro', qId: null }, () => this.persist());
+    else this.setState({ qId: visible[idx - 1].id, error: '' }, () => this.persist());
+  };
+
+  startDiag = () => {
+    const visible = this.getVisible(this.state.answers);
+    this.setState({ screen: 'question', qId: visible[0].id }, () => this.persist());
+  };
+
+  goReview = () => this.setState({ screen: 'review' }, () => this.persist());
+  backToResultFromReview = () => this.setState({ screen: 'result' }, () => this.persist());
+  editFromReview(qid) { this.setState({ screen: 'question', qId, reviewMode: true, error: '' }, () => this.persist()); }
+
+  resetAll = () => {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    this.setState({ screen: 'intro', qId: null, answers: {}, error: '', reviewMode: false });
+  };
+
+  exportJSON = () => {
+    const result = this.data.computeResult(this.state.answers);
+    const blob = new Blob([JSON.stringify({ respostas: this.state.answers, resultado: result, geradoEm: new Date().toISOString() }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'diagnostico-offer7.json'; a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  printDiag = () => window.print();
+
+  renderVals() {
+    if (!this.data) return { isIntro: true, isQuestion: false, isReview: false, isResult: false, showHeader: false, introSteps: [] };
+    const { QUESTIONS, STEPS, computeResult, formatAnswer } = this.data;
+    const answers = this.state.answers;
+    const screen = this.state.screen;
+    const visible = this.getVisible(answers);
+    const base = {
+      isIntro: screen === 'intro', isQuestion: screen === 'question', isReview: screen === 'review', isResult: screen === 'result',
+      showHeader: screen === 'question',
+      introSteps: STEPS,
+      hasSavedProgress: Object.keys(answers).length > 0,
+      startDiag: this.startDiag, goReview: this.goReview, backToResultFromReview: this.backToResultFromReview,
+      resetAll: this.resetAll, exportJSON: this.exportJSON, printDiag: this.printDiag, goBack: this.goBack, goNext: this.goNext,
+      errorMsg: this.state.error, reviewMode: this.state.reviewMode, notReviewMode: !this.state.reviewMode,
+      qIsNumber: false, qIsNumber2: false, qIsMultiselect: false, qIsSelect: false, qIsTextShort: false, qIsTextLong: false, qIsScale: false, qIsRank: false,
+      showOtherInput: false, hasMax: false, result: {}, reviewItems: [], currentLabel: '', currentStepTitle: '', stepLabel: '', progressWidth: '0%',
+    };
+
+    if (screen === 'question' && this.state.qId) {
+      const q = QUESTIONS.find(x => x.id === this.state.qId);
+      const idx = visible.findIndex(x => x.id === q.id);
+      const stepInfo = STEPS.find(s => s.n === q.step);
+      base.currentLabel = q.label;
+      base.currentStepTitle = stepInfo ? `Etapa ${stepInfo.n} · ${stepInfo.title}` : '';
+      base.stepLabel = `Etapa ${q.step} de 8`;
+      base.progressWidth = `${Math.round(((idx + 1) / Math.max(visible.length, 1)) * 100)}%`;
+      const a = answers[q.id];
+
+      if (q.type === 'number') {
+        base.qIsNumber = true;
+        base.numberValue = a == null ? '' : a;
+        base.onNumberChange = (e) => this.setAnswer(q.id, e.target.value === '' ? null : Number(e.target.value));
+      } else if (q.type === 'number2') {
+        base.qIsNumber2 = true;
+        base.number2Fields = q.fields.map(f => ({
+          key: f.key, label: f.label, value: (a || {})[f.key] ?? '',
+          onChange: (e) => { const cur = this.state.answers[q.id] || {}; this.setAnswer(q.id, { ...cur, [f.key]: e.target.value === '' ? null : Number(e.target.value) }); },
+        }));
+      } else if (q.type === 'select') {
+        base.qIsSelect = true;
+        base.optionItems = q.options.map(o => {
+          const sel = a === o;
+          return { label: o, onClick: () => this.setAnswer(q.id, o), bg: sel ? 'rgba(201,151,79,0.16)' : '#0f1015', border: sel ? 'rgba(201,151,79,0.5)' : 'rgba(255,255,255,0.1)', color: sel ? '#eec98a' : '#e2e3e8' };
+        });
+        if ((q.other) && (a === 'Outro' || a === 'Outra')) {
+          base.showOtherInput = true; base.otherValue = answers[q.id + '_other'] || '';
+          base.onOtherChange = (e) => this.setAnswer(q.id + '_other', e.target.value);
+        }
+      } else if (q.type === 'multiselect') {
+        base.qIsMultiselect = true;
+        const list = a || [];
+        base.hasMax = !!q.max; base.maxCount = q.max; base.selectedCount = list.length;
+        base.optionItems = q.options.map(o => {
+          const sel = list.includes(o);
+          return {
+            label: o, checkMark: sel ? '✓' : '',
+            onClick: () => { const cur = this.state.answers[q.id] || []; let next; if (cur.includes(o)) next = cur.filter(x => x !== o); else { if (q.max && cur.length >= q.max) return; next = [...cur, o]; } this.setAnswer(q.id, next); },
+            bg: sel ? 'rgba(201,151,79,0.14)' : '#0f1015', border: sel ? 'rgba(201,151,79,0.45)' : 'rgba(255,255,255,0.1)', color: sel ? '#eec98a' : '#e2e3e8',
+            checkBorder: sel ? '#c9974f' : 'rgba(255,255,255,0.25)', checkBg: sel ? '#c9974f' : 'transparent',
+          };
+        });
+        if (q.other && list.includes('Outro')) {
+          base.showOtherInput = true; base.otherValue = answers[q.id + '_other'] || '';
+          base.onOtherChange = (e) => this.setAnswer(q.id + '_other', e.target.value);
+        }
+      } else if (q.type === 'text-short') {
+        base.qIsTextShort = true; base.textValue = a || '';
+        base.onTextChange = (e) => this.setAnswer(q.id, e.target.value);
+      } else if (q.type === 'text-long') {
+        base.qIsTextLong = true; base.textValue = a || '';
+        base.onTextChange = (e) => this.setAnswer(q.id, e.target.value);
+      } else if (q.type === 'scale') {
+        base.qIsScale = true; base.scaleValue = a ?? 5;
+        base.onScaleChange = (e) => this.setAnswer(q.id, Number(e.target.value));
+        if (a == null) this.setAnswer(q.id, 5);
+      } else if (q.type === 'rank') {
+        base.qIsRank = true;
+        const order = a || q.options.slice();
+        base.rankItems = order.map((label, i) => ({
+          label, pos: i + 1,
+          onUp: () => { if (i === 0) return; const arr = [...order]; [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; this.setAnswer(q.id, arr); },
+          onDown: () => { if (i === order.length - 1) return; const arr = [...order]; [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; this.setAnswer(q.id, arr); },
+        }));
+        if (!a) this.setAnswer(q.id, order);
+      }
+    }
+
+    if (screen === 'review') {
+      base.reviewItems = QUESTIONS.filter(q => !q.dependsOn || (answers[q.dependsOn.id] && q.dependsOn.values.includes(answers[q.dependsOn.id]))).map(q => ({
+        label: q.label, stepTitle: (STEPS.find(s => s.n === q.step) || {}).title || '',
+        answerText: formatAnswer(q, answers[q.id]), onEdit: () => this.editFromReview(q.id),
+      }));
+    }
+
+    if (screen === 'result') {
+      const r = computeResult(answers);
+      base.result = {
+        maturity: r.maturity, potential: r.potential, mainCause: r.mainCause || '—', commitment: r.commitment || '—',
+        topCategories: r.topCategories, blockers: r.blockers.map((b, i) => ({ n: i + 1, label: b })),
+        danielPri: r.danielPri.length ? r.danielPri : ['Sem seleções suficientes — revise a Etapa 7.'],
+        cauaPri: r.cauaPri.length ? r.cauaPri : ['Sem seleções suficientes — revise a Etapa 7.'],
+        joaoActions: r.joaoActions.length ? r.joaoActions : ['Sem seleções suficientes — revise a Etapa 5.'],
+      };
+    }
+
+    return base;
+  }
+}
+
+</script>
+</body>
+</html>
